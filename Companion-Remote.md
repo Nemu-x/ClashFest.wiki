@@ -1,5 +1,7 @@
 # TV Remote & Companion
 
+> 🌐 **English** · [Русский](Companion-Remote-ru) · [中文](Companion-Remote-zh)
+
 Control a ClashFest instance running on another device — typically an **Android TV** — from your **phone**, over your **local network**. Turn the VPN on/off, share a subscription to the TV, see its status, and rename it. No accounts, no cloud, no relay — everything stays on your Wi-Fi.
 
 ---

@@ -1,5 +1,7 @@
 # Deep Links (URL schemes)
 
+> 🌐 **English** · [Русский](Deep-Links-ru) · [中文](Deep-Links-zh)
+
 ClashFest can import a subscription straight from a link. Tapping such a link (in a browser, chat, or a panel's "Add to app" button) opens ClashFest, shows a **consent dialog**, and imports the subscription as a named profile.
 
 ## Primary scheme — `clashfest://`
