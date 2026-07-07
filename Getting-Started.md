@@ -1,5 +1,7 @@
 # Getting Started
 
+> 🌐 **English** · [Русский](Getting-Started-ru) · [中文](Getting-Started-zh)
+
 ## Install
 
 1. Download the latest APK from the [Releases](https://github.com/Nemu-x/ClashFest/releases) page.
