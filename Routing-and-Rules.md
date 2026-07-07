@@ -1,5 +1,7 @@
 # Routing & Rules
 
+> 🌐 **English** · [Русский](Routing-and-Rules-ru) · [中文](Routing-and-Rules-zh)
+
 In **Rule** mode, ClashFest decides per-connection whether traffic goes through the proxy, direct, or is rejected — based on the **rules** in your config. The **Routing** tab lets you view and customise them.
 
 ## How routing works

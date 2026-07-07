@@ -1,5 +1,7 @@
 # Settings
 
+> 🌐 **English** · [Русский](Settings-ru) · [中文](Settings-zh)
+
 ## Appearance / Theme
 
 - **Dark / Light / Auto** — follows the system by default (`Auto`), or force one.

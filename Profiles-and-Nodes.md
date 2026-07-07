@@ -1,5 +1,7 @@
 # Profiles & Nodes
 
+> 🌐 **English** · [Русский](Profiles-and-Nodes-ru) · [中文](Profiles-and-Nodes-zh)
+
 ## Profiles
 
 A **profile** is one imported subscription (or config file). The **Profiles** tab lists them all; the one marked **Active** is the one in use.
