@@ -1,5 +1,7 @@
 # ClashFest Operator API — security
 
+> 🌐 **English** · [Русский](Operator-API-Security-ru) · [中文](Operator-API-Security-zh)
+
 The Operator API is a **trust-bounded extension surface**. The client treats
 every value as untrusted input from the network and applies hard validation
 before it ever touches UI, theme, or disk.
