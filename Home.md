@@ -1,5 +1,7 @@
 # ClashFest Wiki
 
+> 🌐 **English** · [Русский](Home-ru) · [中文](Home-zh)
+
 **ClashFest** is a modern Android client for the Clash.Meta / Mihomo proxy core — a rebranded, redesigned fork focused on a clean UI, reliable subscriptions, and first-class operator branding.
 
 This wiki has three sections:

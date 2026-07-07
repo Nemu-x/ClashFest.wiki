@@ -1,3 +1,5 @@
+🌐 [EN](Home) · [RU](Home-ru) · [ZH](Home-zh)
+
 ### [🏠 Home](Home)
 
 **📱 User Guide**
