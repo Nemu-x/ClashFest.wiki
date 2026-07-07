@@ -1,5 +1,7 @@
 # ClashFest Operator API
 
+> 🌐 **English** · [Русский](Operator-API-ru) · [中文](Operator-API-zh)
+
 A spec for VPN operators to customise the ClashFest Android client they ship
 to their users — branding, support links, user-context, default behaviour —
 all delivered through HTTP response headers on the subscription URL.
@@ -55,6 +57,7 @@ Subscription-Userinfo: upload=1234; download=5678; total=107374182400; expire=17
 
 profile-title: vasya@example.com — Premium
 
+X-Branding-Enabled: true
 X-Brand-Name: SwiftVPN
 X-Brand-Tagline: Fast and private since 2024
 X-Brand-Logo-URL: https://swiftvpn.example.com/static/logo-dark-256.png
