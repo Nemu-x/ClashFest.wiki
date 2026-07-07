@@ -1,5 +1,7 @@
 # ClashFest branding — operator quick start
 
+> 🌐 **English** · [Русский](Operator-API-Quick-Start-ru) · [中文](Operator-API-Quick-Start-zh)
+
 This is for **panel operators** who want their copy of ClashFest to look
 like their service. The client reads HTTP response headers from your
 subscription URL and adjusts itself accordingly.
@@ -71,6 +73,7 @@ simpler end-user UI.
 2. Scroll to **Custom Headers** (or **Response Headers**)
 3. Add entries one per line:
    ```
+   X-Branding-Enabled: true
    X-Brand-Name: SwiftVPN
    X-Brand-Logo-URL: https://cdn.example.com/swiftvpn-logo-dark.png
    X-Brand-Accent-Color: #5E35B1
@@ -128,6 +131,7 @@ front of your subscription route and have it inject the headers:
 location /sub/ {
     proxy_pass http://localhost:8080;
 
+    add_header X-Branding-Enabled "true" always;
     add_header X-Brand-Name "SwiftVPN" always;
     add_header X-Brand-Logo-URL "https://cdn.example.com/swiftvpn-logo-dark.png" always;
     add_header X-Brand-Accent-Color "#5E35B1" always;
@@ -148,6 +152,7 @@ non-2xx responses.
 sub.swiftvpn.example.com {
     reverse_proxy localhost:8080
 
+    header X-Branding-Enabled "true"
     header X-Brand-Name "SwiftVPN"
     header X-Brand-Logo-URL "https://cdn.example.com/swiftvpn-logo-dark.png"
     header X-Brand-Accent-Color "#5E35B1"
