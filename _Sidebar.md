@@ -1,0 +1,17 @@
+### [🏠 Home](Home)
+
+**📱 User Guide**
+- [Getting Started](Getting-Started)
+- [Profiles & Nodes](Profiles-and-Nodes)
+- [Routing & Rules](Routing-and-Rules)
+- [Settings](Settings)
+
+**🏢 Operator API**
+- [Overview](Operator-API)
+- [Quick Start](Operator-API-Quick-Start)
+- [Header Reference](Operator-API-Headers)
+- [Template Variables](Operator-API-Template-Variables)
+- [Security](Operator-API-Security)
+
+**📺 Companion**
+- [TV Remote](Companion-Remote)
