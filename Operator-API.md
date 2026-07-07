@@ -93,14 +93,14 @@ After ClashFest reads this:
 
 ## Documents
 
-- [**headers.md**](headers.md) — full reference of every header, with type,
+- [**Header Reference**](Operator-API-Headers) — full reference of every header, with type,
   example, semantics, validation rules, fallback, and implementation status.
-- [**template-variables.md**](template-variables.md) — how panel
+- [**Template Variables**](Operator-API-Template-Variables) — how panel
   template variables (`{{USERNAME}}`, `{{DAYS_LEFT}}`, etc.) flow into
   brand headers, with per-panel cheat-sheets and practical recipes.
-- [**security.md**](security.md) — what the client validates, threat model,
+- [**Security**](Operator-API-Security) — what the client validates, threat model,
   SSRF protection, image-size limits.
-- [**branding-quickstart.md**](branding-quickstart.md) — step-by-step setup
+- [**Quick Start**](Operator-API-Quick-Start) — step-by-step setup
   on Pasarguard / Marzban / Remnawave / 3x-ui.
 
 ## For panel developers
