@@ -14,6 +14,7 @@ New to ClashFest? Start here.
 - **[Profiles & Nodes](Profiles-and-Nodes)** — manage subscriptions, pick nodes, Rule vs Global
 - **[Routing & Rules](Routing-and-Rules)** — how traffic is routed and how to customise it
 - **[Settings](Settings)** — theme, TUN stack, per-app proxy, DNS
+- **[Deep Links](Deep-Links)** — import a subscription via `clashfest://` links
 
 ## 🏢 For operators
 

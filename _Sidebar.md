@@ -5,6 +5,7 @@
 - [Profiles & Nodes](Profiles-and-Nodes)
 - [Routing & Rules](Routing-and-Rules)
 - [Settings](Settings)
+- [Deep Links](Deep-Links)
 
 **🏢 Operator API**
 - [Overview](Operator-API)
