@@ -20,13 +20,20 @@ in your admin UI, see [Header Reference](Operator-API-Headers) for the full refe
 
 ## Minimum viable branding
 
-The minimum that gives a noticeable "branded" feel is three headers:
+> ⚠️ **`X-Branding-Enabled: true` is required.** Branding is opt-in per subscription. Without this master switch, **every other `X-Brand-*` header is parsed but ignored** and the app stays default. This is the #1 reason "my branding doesn't show".
+
+The master switch plus three identity headers gives a noticeable "branded" feel:
 
 ```
+X-Branding-Enabled: true
 X-Brand-Name: SwiftVPN
 X-Brand-Logo-URL: https://cdn.example.com/swiftvpn-logo-dark.png
 X-Brand-Accent-Color: #5E35B1
 ```
+
+To roll branding back later, drop `X-Branding-Enabled` or set it to `false` — the client reverts to the default UI on the next subscription refresh.
+
+> **Exception:** operator *policy* headers like `X-Brand-Hide-Global-Mode` apply on presence alone and do **not** need `X-Branding-Enabled`. See the [Header Reference](Operator-API-Headers).
 
 After that, fill in operator info so the About screen looks like a real
 business card:
