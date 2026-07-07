@@ -1,5 +1,7 @@
 # ClashFest Operator API — header reference
 
+> 🌐 **English** · [Русский](Operator-API-Headers-ru) · [中文](Operator-API-Headers-zh)
+
 Status legend:
 
 - **v1** — implemented now (or planned for the current branch)
