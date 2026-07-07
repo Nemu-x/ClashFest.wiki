@@ -1,5 +1,7 @@
 # Template variables in `X-Brand-*` headers
 
+> 🌐 **English** · [Русский](Operator-API-Template-Variables-ru) · [中文](Operator-API-Template-Variables-zh)
+
 Modern Clash panels (Remnawave, Pasarguard, Marzban, Marzneshin, 3x-ui)
 let admins write template placeholders into custom response headers.
 The panel substitutes them at request time, **before** sending the
