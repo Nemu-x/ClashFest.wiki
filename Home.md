@@ -17,6 +17,8 @@ New to ClashFest? Start here.
 - **[Routing & Rules](Routing-and-Rules)** — how traffic is routed and how to customise it
 - **[Settings](Settings)** — theme, TUN stack, per-app proxy, DNS
 - **[Deep Links](Deep-Links)** — import a subscription via `clashfest://` links
+- **[Encrypted Subscriptions](Encrypted-Subscriptions)** — age-encrypted configs, one-link key delivery
+- **[Troubleshooting](Troubleshooting)** — error codes (E-10…E-30) and common situations
 
 ## 🏢 For operators
 

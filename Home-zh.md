@@ -17,6 +17,8 @@
 - **[路由与规则](Routing-and-Rules-zh)** —— 流量如何路由以及如何自定义
 - **[设置](Settings-zh)** —— 主题、TUN 栈、分应用代理、DNS
 - **[深度链接](Deep-Links-zh)** —— 通过 `clashfest://` 链接导入订阅
+- **[加密订阅](Encrypted-Subscriptions-zh)** —— age 加密配置、单链接密钥下发
+- **[故障排查](Troubleshooting-zh)** —— 错误代码（E-10…E-30）与常见情况
 
 ## 🏢 面向运营方
 

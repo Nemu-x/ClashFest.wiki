@@ -8,6 +8,8 @@
 - [Routing & Rules](Routing-and-Rules)
 - [Settings](Settings)
 - [Deep Links](Deep-Links)
+- [Encrypted Subscriptions](Encrypted-Subscriptions)
+- [Troubleshooting](Troubleshooting)
 
 **🏢 Operator API**
 - [Overview](Operator-API)
