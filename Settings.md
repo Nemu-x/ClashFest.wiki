@@ -12,11 +12,11 @@
 ## Network
 
 - **TUN stack** — how the VPN tunnel processes packets:
-  - **Auto** (default) — follows the value in your subscription's config.
+  - **System** (default) — kernel stack; lightest on battery and fastest to tear down on disconnect.
+  - **Auto** — follows the `tun.stack` declared in your subscription's config.
   - **gVisor** — userspace network stack; broadest compatibility, higher CPU/battery.
-  - **System** — kernel stack; lightest on battery.
   - **Mixed** — gVisor for TCP, system for UDP.
-  - While connected, the row shows the resolved stack, e.g. `Auto: gvisor`.
+  - An operator can lock the stack for a subscription via the `X-Network-Stack` header, which overrides your choice. While connected the row shows the effective stack, e.g. `Auto: gvisor` or `Set by operator: mixed`.
 - **Per-app proxy (Access Control)** — choose which apps route through the VPN (allow-list or deny-list). Useful to exclude banking apps or include only a browser.
 
 ## DNS & Hosts

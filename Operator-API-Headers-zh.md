@@ -161,6 +161,7 @@ X-Branding-Enabled: false
 - **`Subscription-Userinfo`**（既有，**v1**，格式 `upload=N; download=N; total=N; expire=UNIX`）→ 配置卡上的流量进度、临期徽标
 - **`profile-update-interval`**（既有，整数小时，**v1**）→ 自动更新间隔，强制 ≥15 分钟
 - **`share-links`**（既有，boolean，**v1**）→ `true`/`1`/`yes`/`on` 时隐藏「复制节点链接」/「分享」，并**仅对该订阅**锁定 URL 编辑。按配置文件存储，不同订阅可有不同策略。
+- **`X-Network-Stack`**（枚举 `system` \| `gvisor` \| `mixed` \| `auto`，**v1**，**无需 `X-Branding-Enabled`**）→ 交给 VpnService 的 TUN 网络栈。`system`/`gvisor`/`mixed` 会**锁定**该订阅的栈，覆盖用户手动的「栈模式」设置；`auto` = 运营商不锁定（交给用户设置 / `system` 默认值）。缺省该头 → 客户端默认 `system`。按配置文件存储（`subscriptionNetworkStackFor(uuid)`）。优先级：**运营商头 > 用户手动设置 > Auto（采用订阅的 `tun.stack`）> `system` 默认**。推荐 `system`——内核栈在断连时更快、更省电。可接受写法（大小写不敏感）：`X-Network-Stack`、`Network-Stack`、`X-NetworkStack`、`X-NetworkStack-enabled`。
 - **`x-hwid-active` / `x-hwid-not-supported` / `x-hwid-max-devices-reached` / `x-hwid-limit`**（既有，boolean，**v1**）→ 配置卡上的 HWID 强制警告
 
 ---
