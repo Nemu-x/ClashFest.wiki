@@ -13,6 +13,20 @@ What error messages mean and what to do. Some messages carry a stable code like 
 | **E-20** | couldn't reach the subscription server | DNS/TLS/connect failed — network problem or the host is blocked | Check your connection; try another network; the panel's domain may be blocked in your region |
 | **E-30** | subscription is age-encrypted, key missing or wrong | The body is encrypted and the app has no (or a wrong) decryption key | Import the **full** link from your dashboard (it carries the key after `#`), or set **Profile properties → Age secret key**. See [Encrypted Subscriptions](Encrypted-Subscriptions) |
 
+
+### Config script errors
+
+These come from a [config script](Config-Scripts) on the profile, not from downloading anything. **A failing script never breaks your tunnel** — the app rebuilds the config without it and carries on. Open **Profiles → ⋮ → Config script** and tap **Check** to see the cause.
+
+| Code | Message says | What actually happened | What to do |
+|---|---|---|---|
+| **E-60** | syntax error | The script could not be parsed | Fix the syntax; **Check** points at the failure |
+| **E-61** | the script must define `function main(config)` | The script parses but has no `main` | Wrap your code in `function main(config) { … return config }` |
+| **E-62** | the script stopped with an error | `main()` threw while running | Usually a missing key — guard with `config.dns = config.dns || {}` |
+| **E-63** | `main()` must return the config object | Nothing returned, or something that is not a config | End the function with `return config` |
+| **E-64** | the script took too long and was stopped | It ran past 3 seconds — almost always an endless loop | Look for a `while` / `for` that never finishes |
+| **E-65** | the script produced too large a config | The returned config is implausibly large | Check for a loop that keeps appending to a list |
+
 ## Common situations
 
 ### Import succeeds, but nothing works after connecting

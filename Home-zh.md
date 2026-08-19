@@ -18,6 +18,7 @@
 - **[设置](Settings-zh)** —— 主题、TUN 栈、分应用代理、DNS
 - **[深度链接](Deep-Links-zh)** —— 通过 `clashfest://` 链接导入订阅
 - **[加密订阅](Encrypted-Subscriptions-zh)** —— age 加密配置、单链接密钥下发
+- **[配置脚本](Config-Scripts-zh)** —— 用 JavaScript 重写配置，且在每次更新后保留
 - **[故障排查](Troubleshooting-zh)** —— 错误代码（E-10…E-30）与常见情况
 
 ## 🏢 面向运营方

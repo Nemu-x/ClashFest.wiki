@@ -309,6 +309,22 @@ wipes cosmetic branding).
 | Applied to | Hides the Home **Global** mode button and pins the app to **Rule** (if the user was in Global, it flips back to Rule). The "Mode" row and the Rule button stay visible. |
 | Notes | Operator control, not branding: stops users from routing all traffic through the proxy and bypassing rules. Because it's policy, it takes effect whether `X-Branding-Enabled` is absent, `true`, or `false`. Every other `X-Brand-*` header still requires `X-Branding-Enabled: true`. |
 
+### `X-Brand-Lock-Config-Script`
+
+| | |
+|---|---|
+| Type | boolean |
+| Status | **v5** |
+| Needs `X-Branding-Enabled`? | **No** — operator policy, same as `X-Brand-Hide-Global-Mode`. |
+| Applied to | Forbids user [config scripts](Config-Scripts) on this subscription. The editor becomes read-only and any script already stored on the profile stops running. |
+| Notes | A config script rewrites the config wholesale — `proxies`, `dns`, `rules` — so on a managed subscription it is a way around whatever policy you set. Enforcement happens when the config is **built**, not only in the UI: a script a user saved before you set this flag stops running too, so turning the flag on is retroactive. Survives the `X-Branding-Enabled: false` kill-switch. |
+
+**Example:**
+```
+X-Brand-Lock-Config-Script: true
+```
+
+
 ---
 
 ## 5. Subscription policy

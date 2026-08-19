@@ -9,6 +9,7 @@
 - [Settings](Settings)
 - [Deep Links](Deep-Links)
 - [Encrypted Subscriptions](Encrypted-Subscriptions)
+- [Config Scripts](Config-Scripts)
 - [Troubleshooting](Troubleshooting)
 
 **🏢 Operator API**

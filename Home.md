@@ -18,6 +18,7 @@ New to ClashFest? Start here.
 - **[Settings](Settings)** — theme, TUN stack, per-app proxy, DNS
 - **[Deep Links](Deep-Links)** — import a subscription via `clashfest://` links
 - **[Encrypted Subscriptions](Encrypted-Subscriptions)** — age-encrypted configs, one-link key delivery
+- **[Config Scripts](Config-Scripts)** — rewrite your config with JavaScript, surviving every update
 - **[Troubleshooting](Troubleshooting)** — error codes (E-10…E-30) and common situations
 
 ## 🏢 For operators

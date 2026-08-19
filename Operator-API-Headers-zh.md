@@ -154,6 +154,20 @@ X-Branding-Enabled: false
 | 作用于 | 隐藏主页 **Global** 模式按钮并将应用锁定在 **Rule**（若用户在 Global 会切回 Rule）。「Mode」行与 Rule 按钮保留。 |
 | 备注 | 运营方管控而非品牌：防止用户将全部流量走代理、绕过规则。无论 `X-Branding-Enabled` 缺失 / `true` / `false` 都生效。 |
 
+### `X-Brand-Lock-Config-Script`
+| | |
+|---|---|
+| 类型 | boolean · 状态 **v5** |
+| 需要 `X-Branding-Enabled`？ | **否** —— 运营方策略，与 `X-Brand-Hide-Global-Mode` 相同。 |
+| 作用于 | 禁止在此订阅上使用用户[配置脚本](Config-Scripts-zh)。编辑器变为只读，配置文件上已保存的脚本停止运行。 |
+| 备注 | 配置脚本会整体重写配置 —— `proxies`、`dns`、`rules` —— 因此在受管订阅上等同于绕过你设定的任何策略。该限制在**构建**配置时生效，而不仅作用于界面：用户在你启用此标志之前保存的脚本同样会停止，即启用具有追溯效力。在 `X-Branding-Enabled: false` 关闭品牌后依然保留。 |
+
+**示例：**
+```
+X-Brand-Lock-Config-Script: true
+```
+
+
 ---
 
 ## 5. 订阅策略
