@@ -29,6 +29,14 @@ These come from a [config script](Config-Scripts) on the profile, not from downl
 
 ## Common situations
 
+### REALITY nodes don't connect
+
+Xray servers come in two kinds: 24.x drops a handshake with the post-quantum key share, 26.9+ requires it. Since 1.2.2 the app works this out per server.
+
+- Check **Settings → Network → REALITY: ML-KEM key share** is on **Auto** (the default). Give a failing node a second try: Auto switches after one failure and remembers what worked.
+- Your provider says all their servers are new (26.9+)? Pick **Always**. All old? Pick **Never**.
+- Still nothing: tap **Update** on the profile and send your provider a Logs screenshot from the moment you connect.
+
 ### Import succeeds, but nothing works after connecting
 
 The most common cause: the subscription pulls its **rule lists through a proxy** (`proxy:` field in rule-providers) and that proxy node is down or unreachable. The app connects, but the rules stay empty and traffic goes nowhere.

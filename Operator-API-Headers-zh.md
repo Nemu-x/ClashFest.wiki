@@ -138,7 +138,7 @@ X-Branding-Enabled: false
 | | |
 |---|---|
 | 类型 | boolean · 状态 **v1** |
-| 作用于 | 与 `X-Brand-Show-Operator-Tab=true` 搭配时，Operator 标签在底部导航中**替换** Routing（仍为 4 个标签）。单独使用无效。 |
+| 作用于 | 从底部导航中移除 Routing 标签，只留主页 / 配置 / 设置（3 个标签）。与 `X-Brand-Show-Operator-Tab=true` 搭配时，Operator 标签占据 Routing 的位置（仍为 4 个标签）。与所有外观类响应头一样，需要品牌标识（名称 / 徽标 / 强调色）。 |
 
 ---
 
@@ -150,7 +150,7 @@ X-Branding-Enabled: false
 | | |
 |---|---|
 | 类型 | boolean · 状态 **v4** |
-| 需要 `X-Branding-Enabled`？ | **否** —— 唯一完全无品牌也生效的响应头。 |
+| 需要 `X-Branding-Enabled`？ | **否** —— 策略类响应头无需品牌即可生效。 |
 | 作用于 | 隐藏主页 **Global** 模式按钮并将应用锁定在 **Rule**（若用户在 Global 会切回 Rule）。「Mode」行与 Rule 按钮保留。 |
 | 备注 | 运营方管控而非品牌：防止用户将全部流量走代理、绕过规则。无论 `X-Branding-Enabled` 缺失 / `true` / `false` 都生效。 |
 
@@ -167,6 +167,35 @@ X-Branding-Enabled: false
 X-Brand-Lock-Config-Script: true
 ```
 
+### `X-Brand-Primary-Proxy-Group`
+| | |
+|---|---|
+| 类型 | string（代理组名称；非 ASCII 名称可用 `base64:` 前缀）· 状态 **proposed** |
+| 别名 | `X-Brand-PrimaryProxyGroup` |
+| 需要 `X-Branding-Enabled`？ | **否** |
+| 作用于 | 主页 **节点** 行、VPN 通知中的节点行，以及配置卡上的「组 · 服务器」行，均显示该组当前选中的节点（嵌套组解析到最终节点）。节点选择器直接打开到该组。 |
+| 回退 | 当前配置中没有该组，或处于 **Global** 模式 → 默认选择（Global 下为 `GLOBAL`，否则为用户上次选节点的组，再否则为第一个组）。 |
+| 备注 | 仅影响显示，不会选择节点或改变路由。值为 `proxy-groups:` 中的组名（不是节点名），区分大小写，首尾引号和空格会被去掉。最长 128 个字符。 |
+
+```
+X-Brand-Primary-Proxy-Group: Proxy
+X-Brand-PrimaryProxyGroup: base64:0J/RgNC+0LrRgdC4
+```
+
+### `X-Brand-Proxy-Group-Layout`
+| | |
+|---|---|
+| 类型 | `tabs` \| `dropdown`（也接受 `tab`、`list`、`accordion`）· 状态 **proposed** |
+| 别名 | `X-Brand-ProxyGroupLayout` |
+| 需要 `X-Branding-Enabled`？ | **否** |
+| 作用于 | 节点选择器的默认布局：`tabs` —— 一行组标签，每次显示一个组；`dropdown` —— 每个组为一行可折叠项并显示当前选择，展开后列出节点。 |
+| 回退 | 缺省或未知值 → `tabs`。 |
+| 备注 | **仅为默认值**：选择器中有切换按钮，用户一旦自己切换，其选择将永久优先于该响应头。 |
+
+```
+X-Brand-Proxy-Group-Layout: dropdown
+```
+
 
 ---
 
@@ -175,22 +204,37 @@ X-Brand-Lock-Config-Script: true
 - **`Subscription-Userinfo`**（既有，**v1**，格式 `upload=N; download=N; total=N; expire=UNIX`）→ 配置卡上的流量进度、临期徽标
 - **`profile-update-interval`**（既有，整数小时，**v1**）→ 自动更新间隔，强制 ≥15 分钟
 - **`share-links`**（既有，boolean，**v1**）→ `true`/`1`/`yes`/`on` 时隐藏「复制节点链接」/「分享」，并**仅对该订阅**锁定 URL 编辑。按配置文件存储，不同订阅可有不同策略。
-- **`X-Network-Stack`**（枚举 `system` \| `gvisor` \| `mixed` \| `auto`，**v1**，**无需 `X-Branding-Enabled`**）→ 交给 VpnService 的 TUN 网络栈。`system`/`gvisor`/`mixed` 会**锁定**该订阅的栈，覆盖用户手动的「栈模式」设置；`auto` = 运营商不锁定（交给用户设置 / `system` 默认值）。缺省该头 → 客户端默认 `system`。按配置文件存储（`subscriptionNetworkStackFor(uuid)`）。优先级：**运营商头 > 用户手动设置 > Auto（采用订阅的 `tun.stack`）> `system` 默认**。推荐 `system`——内核栈在断连时更快、更省电。可接受写法（大小写不敏感）：`X-Network-Stack`、`Network-Stack`、`X-NetworkStack`、`X-NetworkStack-enabled`。
+- **`X-Network-Stack`**（枚举 `system` \| `gvisor` \| `mixed` \| `mips` \| `auto`，**v1**，**无需 `X-Branding-Enabled`**）→ 交给 VpnService 的 TUN 网络栈。`system`/`gvisor`/`mixed`/`mips` 会**锁定**该订阅的栈（`mips` 为 mihomo 自带的纯 Go 用户态栈，自 1.19.32 起为内核默认，ClashFest 1.1.1 起支持），覆盖用户手动的「栈模式」设置；`auto` = 运营商不锁定（交给用户设置 / `system` 默认值）。缺省该头 → 客户端默认 `system`。按配置文件存储（`subscriptionNetworkStackFor(uuid)`）。优先级：**运营商头 > 用户手动设置 > Auto（采用订阅的 `tun.stack`）> `system` 默认**。推荐 `system`——内核栈在断连时更快、更省电。可接受写法（大小写不敏感）：`X-Network-Stack`、`Network-Stack`、`X-NetworkStack`、`X-NetworkStack-enabled`。
+- **`X-Bypass-Preset`**（预设 id：`ru` \| `ir` \| `cn` 或 `none`，**v1**，**无需 `X-Branding-Enabled`**）→ *推荐*一个地区性的按应用绕过预设（本地银行、政务、电商等应用绕过 VPN、走用户自己的网络）。下次启动 VPN 时客户端会弹出确认框，**从不自动应用**：绕过会向这些应用暴露用户真实 IP，必须由用户决定。按配置文件记住答复（预设 id + 内置列表版本）：已应用且列表在应用更新中变大时，会再提示一次；已拒绝则该地区不再提示。`none` 撤回推荐。随时可在 路由 → 应用路由 → 菜单 →「应用绕过预设…」中手动应用。写法：`X-Bypass-Preset`、`bypass-preset`、`bypass_preset`。
+- **REALITY 与新旧 Xray**（客户端设置，不是响应头）→ Xray-core 26.9.8+ 拒绝不带 X25519MLKEM768 密钥共享的 REALITY ClientHello，而 Xray 24.x 会静默丢弃带有它的 ClientHello，服务器也不会说明自己是哪种。自 1.2.2 起，**自动**模式（默认，**设置 → 网络 →「REALITY：ML-KEM 密钥共享」**）先尝试经典握手，失败后切换，并按服务器和公钥记住结果；**始终** / **从不** 强制一方。**「REALITY：客户端版本」** 设置上报给配置了 `minClientVer` / `maxClientVer` 的服务器的版本（默认 `26.9.9`）。订阅中带有 `reality-opts.support-x25519mlkem768: true` 的节点始终提供密钥共享。已在 Xray 24.12.31、25.7.25、26.4.13、26.9.9 上测试。
 - **`x-hwid-active` / `x-hwid-not-supported` / `x-hwid-max-devices-reached` / `x-hwid-limit`**（既有，boolean，**v1**）→ 配置卡上的 HWID 强制警告
 
 ---
 
 ## 6. 公告
 
-- **`announce` / `Announcement`**（既有，string UTF-8 或 `base64:`，最大 256，**v1**）→ 配置卡上的行内公告栏
+- **`announce` / `Announcement`**（既有，string UTF-8 或 `base64:`，**v1**）→ 主页公告卡片 + 公告面板。没有硬性长度限制，建议控制在几行内（卡片只显示一行，面板显示全文）；字面量 `\n`（两个字符）会显示为换行，响应头中无法传递真正的换行。
 - **`announce-url` / `Announcement-URL`**（既有，URL，**v1**）→ 公告栏的点击目标
+
+---
+
+## 7. 客户端在每次订阅请求中发送的内容
+
+| 请求头 | 值 |
+|---|---|
+| `User-Agent` | `mihomo/<内核版本> ClashFest/<应用版本>`，例如 `mihomo/1.19.32 ClashFest/1.2.2`。内核标记放在最前，因为 Marzban / Remnawave 按第一个标记选择 Clash Meta 格式。按配置文件的「User-Agent override」会替换整个字符串。 |
+| `x-hwid` | 包名与 Android 应用 ID 的 SHA-256（hex），在同一次安装中保持不变 |
+| `x-device-os` | `Android` |
+| `x-ver-os` | Android 版本，例如 `15` |
+| `x-device-model` | 厂商 + 型号 |
+| `x-app-version` | 应用版本名 |
 
 ---
 
 ## 我们有意不提供的（及原因）
 
 - `X-Brand-Default-Mode` —— mihomo 已从 YAML 读取 `mode:`。
-- `X-Brand-Recommended-Group` —— Selector 默认选列表中第一个代理；运营方经 YAML 控制。
+- `X-Brand-Recommended-Group` —— Selector 默认选列表中第一个代理；运营方经 YAML 控制。（界面*显示*哪个组是另一回事，见 `X-Brand-Primary-Proxy-Group`。）
 - `X-Brand-Locale` / `X-Brand-Theme` —— 属于用户偏好；由运营方静默覆盖是敌意 UX。
 - `X-Brand-Max-Devices` / `X-Brand-Current-Devices` —— 没有当前计数，静态徽标只是填充；当前计数在响应头层面不可靠。
 

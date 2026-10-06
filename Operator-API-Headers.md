@@ -1,4 +1,4 @@
-> **Source of truth:** this page mirrors [`docs/operator-api/headers.md`](https://github.com/Nemu-x/ClashFest/blob/main/docs/operator-api/headers.md) in the repo. Edit the repo file; this wiki page is a copy.
+> **Source of truth:** this page mirrors [`docs/operator-api/headers.md`](https://github.com/Nemu-x/ClashFest/blob/feat/init-clashfest/docs/operator-api/headers.md) in the repo. Edit the repo file; this wiki page is a copy.
 
 # ClashFest Operator API — header reference
 
@@ -245,7 +245,7 @@ Free-form, panel-controlled.
 | Max length | 64 characters |
 | Status | **v2** |
 | Applied to | "Logged in as <name>" line in About sheet (under the brand identity block) |
-| Notes | Designed to be filled via a panel template variable, e.g. `X-Brand-User-Display-Name: {{USERNAME}}`. See [template-variables.md](https://github.com/Nemu-x/ClashFest/blob/main/docs/operator-api/template-variables.md) for the full list per panel. |
+| Notes | Designed to be filled via a panel template variable, e.g. `X-Brand-User-Display-Name: {{USERNAME}}`. See [template-variables.md](https://github.com/Nemu-x/ClashFest/blob/feat/init-clashfest/docs/operator-api/template-variables.md) for the full list per panel. |
 
 ### `X-Brand-Greeting`
 
@@ -278,7 +278,7 @@ theme should follow user preference, not operator preference.
 | Type | boolean |
 | Status | **v1** |
 | Applied to | Adds a dedicated "Operator" entry to the bottom navigation with logo + name + tagline + Renew CTA + operator-info link list. |
-| Notes | Explicit opt-in. Sending brand identity (name / logo / accent) alone is enough to brand the visuals — it does NOT auto-add a tab. Operators that want the consolidated info page choose it consciously. Pair with `X-Brand-Hide-Routing` to replace Routing instead of adding a 5th tab. |
+| Notes | Explicit opt-in. Sending brand identity (name / logo / accent) alone is enough to brand the visuals — it does NOT auto-add a tab. Operators that want the consolidated info page choose it consciously. Pair with `X-Brand-Hide-Routing` to put Operator in Routing's slot instead of adding a 5th tab. |
 
 ### `X-Brand-Hide-Routing`
 
@@ -286,7 +286,7 @@ theme should follow user preference, not operator preference.
 |---|---|
 | Type | boolean |
 | Status | **v1** |
-| Applied to | When paired with `X-Brand-Show-Operator-Tab=true`, the Operator tab **replaces** Routing in the bottom-nav slot (still 4 tabs, just different middle). Alone, this header has no effect — hiding Routing without something to replace it would just remove a section the user needs. |
+| Applied to | Hides the Routing tab from the bottom nav, leaving Home / Profiles / Settings (three tabs). When paired with `X-Brand-Show-Operator-Tab=true`, the Operator tab takes Routing's slot instead (still 4 tabs, just a different middle). Needs brand identity (name / logo / accent) like every cosmetic header. |
 
 ---
 
@@ -305,9 +305,9 @@ wipes cosmetic branding).
 |---|---|
 | Type | boolean |
 | Status | **v4** |
-| Needs `X-Branding-Enabled`? | **No** — this is the one header that works fully unbranded. |
+| Needs `X-Branding-Enabled`? | **No** — policy headers work fully unbranded. |
 | Applied to | Hides the Home **Global** mode button and pins the app to **Rule** (if the user was in Global, it flips back to Rule). The "Mode" row and the Rule button stay visible. |
-| Notes | Operator control, not branding: stops users from routing all traffic through the proxy and bypassing rules. Because it's policy, it takes effect whether `X-Branding-Enabled` is absent, `true`, or `false`. Every other `X-Brand-*` header still requires `X-Branding-Enabled: true`. |
+| Notes | Operator control, not branding: stops users from routing all traffic through the proxy and bypassing rules. Because it's policy, it takes effect whether `X-Branding-Enabled` is absent, `true`, or `false`. Every non-policy `X-Brand-*` header still requires `X-Branding-Enabled: true`. |
 
 ### `X-Brand-Lock-Config-Script`
 
@@ -324,6 +324,40 @@ wipes cosmetic branding).
 X-Brand-Lock-Config-Script: true
 ```
 
+### `X-Brand-Primary-Proxy-Group`
+
+| | |
+|---|---|
+| Type | string (proxy group name; `base64:` prefix accepted for non-ASCII) |
+| Alias | `X-Brand-PrimaryProxyGroup` |
+| Status | proposed |
+| Needs `X-Branding-Enabled`? | **No** |
+| Applied to | The Home **Node** row, the VPN notification's node line and the profile card's "Group · Server" line show the node currently selected in this group (nested groups resolved to the leaf). |
+| Fallback | Group not present in the running config, or the app is in **Global** mode → the default choice (Global: `GLOBAL`; otherwise the group the user last picked a node in, then the first group). |
+| Notes | Display only — it never selects a node or changes routing. Max 128 characters. Quotes around the value are stripped. |
+
+```
+X-Brand-Primary-Proxy-Group: Proxy
+X-Brand-PrimaryProxyGroup: base64:0J/RgNC+0LrRgdC4
+```
+
+---
+
+### `X-Brand-Proxy-Group-Layout`
+
+| | |
+|---|---|
+| Type | `tabs` \| `dropdown` (also accepted: `tab`, `list`, `accordion`) |
+| Alias | `X-Brand-ProxyGroupLayout` |
+| Status | proposed |
+| Needs `X-Branding-Enabled`? | **No** |
+| Applied to | Default layout of the node picker opened from the Home **Node** row: `tabs` = one group at a time behind a row of group tabs; `dropdown` = every group as a collapsible row showing its current choice, nodes listed under the expanded ones. |
+| Fallback | Absent / unknown value → `tabs`. |
+| Notes | A **default only**: the picker has a layout toggle, and once the user has used it their choice wins over this header for good. |
+
+```
+X-Brand-Proxy-Group-Layout: dropdown
+```
 
 ---
 
@@ -354,14 +388,18 @@ X-Brand-Lock-Config-Script: true
 | Applied to | Hides "Copy node link" / "Share" actions in the picker AND locks subscription URL editing for **that subscription only** |
 | Notes | Stored per-profile (`subscriptionShareLinksLockedFor(uuid)`). Different subscriptions can have different share policies — one operator's lock does not affect another's subscription on the same device. |
 
+### REALITY with old and new Xray (client setting, no header)
+
+Xray-core 26.9.8+ rejects a REALITY ClientHello without an X25519MLKEM768 key share, while Xray 24.x servers silently drop one that carries it, and a server never says which kind it is. Since 1.2.2 ClashFest settles this per server: in **Auto** (the default, **Settings → Network → "REALITY: ML-KEM key share"**) it tries the classic handshake first, switches after a failure and remembers what worked for each server and public key. **Always** / **Never** force one side. **"REALITY: client version"** sets the version reported to servers configured with `minClientVer` / `maxClientVer` (default `26.9.9`). A node shipped with `reality-opts.support-x25519mlkem768: true` always offers the key share, so operators on current Xray can still pin it in the subscription. Tested against Xray 24.12.31, 25.7.25, 26.4.13 and 26.9.9.
+
 ### `X-Network-Stack`
 
 | | |
 |---|---|
-| Type | enum: `system` \| `gvisor` \| `mixed` \| `auto` |
+| Type | enum: `system` \| `gvisor` \| `mixed` \| `mips` \| `auto` |
 | Status | **v1** |
 | Needs `X-Branding-Enabled`? | **No** — operator policy, applies unbranded. |
-| Applied to | The TUN network stack handed to the VpnService. `system`/`gvisor`/`mixed` **lock** the client to that stack for this subscription, overriding the user's manual Stack Mode setting. `auto` = operator does not lock (defer to the user setting / the `system` default). |
+| Applied to | The TUN network stack handed to the VpnService. `system`/`gvisor`/`mixed`/`mips` **lock** the client to that stack for this subscription, overriding the user's manual Stack Mode setting. `auto` = operator does not lock (defer to the user setting / the `system` default). `mips` is mihomo's own pure-Go userspace stack (the engine default since 1.19.32), available in ClashFest from 1.1.1. |
 | Default | Header absent → client default (`system`). |
 | Notes | Stored per-profile (`subscriptionNetworkStackFor(uuid)`) like the share-links policy — different subscriptions can force different stacks on the same device. Precedence: **operator header > user's manual setting > Auto (follow the subscription's `tun.stack`) > `system` default** (see `TunStackResolver`). The app default is `system`; the user can pick `auto` to follow the subscription's declared `tun.stack`, and this header overrides both. `system` is recommended — the kernel stack is lower-latency on teardown and cheaper on battery than gVisor's userspace netstack; choose `gvisor`/`mixed` only when a device/network needs it. Accepted spellings (case-insensitive): `X-Network-Stack`, `Network-Stack`, `X-NetworkStack`, `X-NetworkStack-enabled`. |
 
@@ -403,9 +441,10 @@ X-Bypass-Preset: ru
 | | |
 |---|---|
 | Type | string (UTF-8 or `base64:`) |
-| Max length | 256 chars |
+| Length | No hard cap — keep it to a few lines; the home card shows one line and the sheet the full text |
+| Line breaks | A literal `\n` (two characters) is rendered as a line break; real newlines cannot travel in a header |
 | Status | **v1** (already parsed) |
-| Applied to | Inline announcement bar on profile card |
+| Applied to | Home announcement card + announcement sheet |
 
 ### `announce-url` / `Announcement-URL` (existing)
 
@@ -414,6 +453,21 @@ X-Bypass-Preset: ru
 | Type | URL |
 | Status | **v1** (already parsed) |
 | Applied to | Tap target for the announcement bar |
+
+---
+
+## 7. What the client sends with every subscription request
+
+Panels can rely on these request headers (full detail in [supported-headers.md](https://github.com/Nemu-x/ClashFest/blob/feat/init-clashfest/docs/supported-headers.md)):
+
+| Header | Value |
+|---|---|
+| `User-Agent` | `mihomo/<core version> ClashFest/<app version>`, e.g. `mihomo/1.19.32 ClashFest/1.2.2`. The core token leads because Marzban / Remnawave pick the Clash Meta format from the first token. A per-profile "User-Agent override" replaces the whole string. |
+| `x-hwid` | SHA-256 of the package name and Android's per-app ID (hex), stable per install |
+| `x-device-os` | `Android` |
+| `x-ver-os` | Android release, e.g. `15` |
+| `x-device-model` | Manufacturer + model |
+| `x-app-version` | App version name |
 
 ---
 
@@ -444,7 +498,8 @@ Headers that were considered and rejected during the v1 design review:
   config, no need for a header equivalent.
 - `X-Brand-Recommended-Group` — mihomo's Selector default already picks
   the first proxy in the configured list. Operators control this through
-  the YAML, not headers.
+  the YAML, not headers. (Which group the UI *displays* is a different
+  question — see `X-Brand-Primary-Proxy-Group`.)
 - `X-Brand-Locale` / `X-Brand-Theme` — these are user preferences. Letting
   an operator override them silently is hostile UX, even when well-meant.
 - `X-Brand-Max-Devices` / `X-Brand-Current-Devices` — without a current
