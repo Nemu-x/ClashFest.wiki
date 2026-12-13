@@ -378,6 +378,57 @@ X-Brand-Proxy-Group-Layout: dropdown
 | Type | integer (hours) |
 | Status | **v1** (already parsed) |
 | Applied to | Auto-update interval, coerced to ≥15 min |
+| Notes | Since **1.5.0** the timer also runs in Doze, so an idle TV box updates on time. A failed automatic update is retried after 30 minutes, or after the interval if that is shorter. If the timer still missed an update (the interval has passed since the last fetch), the next connect refetches the subscription in the background. Automatic updates also refresh quota, expiry, branding and the operator policy headers, not only manual ones. |
+
+### `X-Update-On-Connect`
+
+| | |
+|---|---|
+| Type | `always` (also `true` / `1` / `yes` / `on`) |
+| Status | **v1** · since **1.5.0** |
+| Needs `X-Branding-Enabled`? | **No**: operator policy, applies unbranded. |
+| Applied to | Refetch the subscription on **every** connect, in the background after the tunnel is up; the connect is not delayed. |
+| Default | Header absent: a connect refetches only when the timer missed an update. |
+| Notes | Every connect is a request to your panel; prefer a short `profile-update-interval` when that is enough. Re-read on every update; a withdrawn header returns to the default. Stored per profile, cleared on profile delete. |
+
+**Example:**
+```
+X-Update-On-Connect: always
+```
+
+### `X-Auto-Connect`
+
+| | |
+|---|---|
+| Type | comma list of `boot`, `open`; or `always` (both) / `none` |
+| Status | **v1** · since **1.5.0** |
+| Needs `X-Branding-Enabled`? | **No**: operator policy, applies unbranded. |
+| Applied to | The default of Settings → App → "Connect when the device starts" (`boot`) and "Connect when the app opens" (`open`). |
+| Default | Header absent: both off. |
+| Notes | **A default only.** Once the user flips a switch, their choice wins and the header no longer affects it. The value of the *active* subscription counts (on a fresh install with a single subscription, that one). `boot` needs the VPN permission granted once (the first connect from the app); without it the client skips the boot start. Unlike Auto Restart, which only restores a VPN that was running at shutdown, `boot` connects on every device start. `open` uses the same path as the Connect button, including the VPN prompt the first time. Re-read on every update; stored per profile, cleared on profile delete. Useful for TV installs. |
+
+**Example (a TV box that should always be connected):**
+```
+X-Auto-Connect: boot, open
+```
+
+### `X-Subscription-Url` / `X-Subscription-Fallback-Url`
+
+| | |
+|---|---|
+| Type | absolute `https://` URL |
+| Status | **v1** · since **1.5.0** |
+| Needs `X-Branding-Enabled`? | **No**: operator policy, applies unbranded. |
+| Applied to | The profile's subscription URL: move users to a new domain without sending each of them a new link. |
+| `X-Subscription-Url` | The subscription lives here now. On the update that receives it, the client fetches the new URL once; only if that fetch succeeds does it rewrite the profile's URL (the user sees a short notice). If it fails, the update keeps the current result and tries again next time. Keep serving the header from the old address until users have moved. |
+| `X-Subscription-Fallback-Url` | A spare address, remembered from the last successful fetch (including the import). When the main address stops answering (network error, HTTP error, HTML/empty response), the client fetches the spare one; if that works, it becomes the profile's URL. Not used for account answers (expired, device limit) or a missing age key. Re-read on every update; a withdrawn header forgets it. |
+| Notes | `https` only; other schemes are ignored. A URL equal to the current one is ignored. The profile keeps its name, settings and user edits; only the address changes. Stored per profile, cleared on profile delete. Both headers together work: move now, with a spare for later. |
+
+**Example (moving to a new domain, keeping a spare one):**
+```
+X-Subscription-Url: https://sub.new-domain.com/api/sub/abc123
+X-Subscription-Fallback-Url: https://sub.spare-domain.net/api/sub/abc123
+```
 
 ### `share-links` (existing)
 
@@ -399,9 +450,9 @@ Xray-core 26.9.8+ rejects a REALITY ClientHello without an X25519MLKEM768 key sh
 | Type | enum: `system` \| `gvisor` \| `mixed` \| `mips` \| `auto` |
 | Status | **v1** |
 | Needs `X-Branding-Enabled`? | **No** — operator policy, applies unbranded. |
-| Applied to | The TUN network stack handed to the VpnService. `system`/`gvisor`/`mixed`/`mips` **lock** the client to that stack for this subscription, overriding the user's manual Stack Mode setting. `auto` = operator does not lock (defer to the user setting / the `system` default). `mips` is mihomo's own pure-Go userspace stack (the engine default since 1.19.32), available in ClashFest from 1.1.1. |
+| Applied to | The TUN network stack handed to the VpnService. `system`/`gvisor`/`mixed`/`mips` **lock** the client to that stack for this subscription, overriding the user's manual Stack Mode setting. `auto` = use the stack the subscription's config declares (`tun.stack`), also over the user's setting; when the config declares none, the user setting / the `system` default applies (before 1.5.0, `auto` did not lock and fell through to the user setting). `mips` is mihomo's own pure-Go userspace stack (the engine default since 1.19.32), available in ClashFest from 1.1.1. |
 | Default | Header absent → client default (`system`). |
-| Notes | Stored per-profile (`subscriptionNetworkStackFor(uuid)`) like the share-links policy — different subscriptions can force different stacks on the same device. Precedence: **operator header > user's manual setting > Auto (follow the subscription's `tun.stack`) > `system` default** (see `TunStackResolver`). The app default is `system`; the user can pick `auto` to follow the subscription's declared `tun.stack`, and this header overrides both. `system` is recommended — the kernel stack is lower-latency on teardown and cheaper on battery than gVisor's userspace netstack; choose `gvisor`/`mixed` only when a device/network needs it. Accepted spellings (case-insensitive): `X-Network-Stack`, `Network-Stack`, `X-NetworkStack`, `X-NetworkStack-enabled`. |
+| Notes | Stored per-profile (`subscriptionNetworkStackFor(uuid)`) like the share-links policy — different subscriptions can force different stacks on the same device. Precedence: **operator header (`auto` = the config's `tun.stack`) > user's manual setting > Auto (follow the subscription's `tun.stack`) > `system` default** (see `TunStackResolver`). The app default is `system`; the user can pick `auto` to follow the subscription's declared `tun.stack`, and this header overrides both. `system` is recommended — the kernel stack is lower-latency on teardown and cheaper on battery than gVisor's userspace netstack; choose `gvisor`/`mixed` only when a device/network needs it. Accepted spellings (case-insensitive): `X-Network-Stack`, `Network-Stack`, `X-NetworkStack`, `X-NetworkStack-enabled`. |
 
 **Example (lock all users of this subscription to the kernel stack):**
 ```
