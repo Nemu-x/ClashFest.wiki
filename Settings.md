@@ -18,6 +18,7 @@
   - **Mixed** — gVisor for TCP, system for UDP.
   - **MIPS (mihomo)** — mihomo's own pure-Go userspace stack, the engine's default since 1.19.32.
   - An operator can lock the stack for a subscription via the `X-Network-Stack` header, which overrides your choice (`X-Network-Stack: auto` locks it to the stack in the subscription's config). While connected the row shows the effective stack, e.g. `Auto: gvisor` or `Set by operator: mixed`.
+- **TCP congestion control** (since 1.5.1) — shown only while the MIPS stack is in use: **Auto** (default), **CUBIC**, **Reno**, **BBR**, **BBRv3**. Auto follows `tun.congestion-controller` in your subscription's config, else CUBIC. Your own pick wins over the config.
 - **REALITY: ML-KEM key share** — how REALITY nodes greet Xray servers. **Auto** (default) tries the classic handshake, switches after a failure and remembers what works for each server, so subscriptions that mix old (24.x) and new (26.9+) Xray servers just work. **Always** / **Never** force one side; use them only if your provider says so.
 - **REALITY: client version** — the version reported to servers that only accept certain clients (`minClientVer`). Leave it empty for the default.
 - **App Routing** — choose which apps use the VPN: **All**, **VPN** (only the ticked apps use the tunnel) or **Bypass** (the ticked apps skip it). Also under **Routing → App Routing**, with search and regional bypass presets (local banks and services outside the tunnel).

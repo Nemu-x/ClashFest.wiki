@@ -225,7 +225,7 @@ X-Brand-Proxy-Group-Layout: dropdown
 
 | 请求头 | 值 |
 |---|---|
-| `User-Agent` | `mihomo/<内核版本> ClashFest/<应用版本>`，例如 `mihomo/1.19.32 ClashFest/1.2.2`。内核标记放在最前，因为 Marzban / Remnawave 按第一个标记选择 Clash Meta 格式。按配置文件的「User-Agent override」会替换整个字符串。 |
+| `User-Agent` | `clash.meta/v<内核版本> mihomo/v<内核版本> citrus/<Citrus 版本> ClashFest/<应用版本>`，例如 `clash.meta/v1.19.35 mihomo/v1.19.35 citrus/v1.0.0-beta.4 ClashFest/1.5.1`。`clash.meta/` 放在最前，因为 Marzban / Remnawave 按第一个标记选择 Clash Meta 格式；`mihomo/` 为只查找该名称的面板重复内核版本。`citrus/` 表示 ClashFest 支持其客户端选项的 [Citrus](https://github.com/getmikan/Citrus) 版本。1.5.0 及之前的格式为 `mihomo/<内核版本> ClashFest/<应用版本> (xdrive; chain; ...)`：请匹配 `ClashFest/` 和内核版本，不要依赖它们的位置。按配置文件的「User-Agent override」会替换整个字符串。 |
 | `x-hwid` | 包名与 Android 应用 ID 的 SHA-256（hex），在同一次安装中保持不变 |
 | `x-device-os` | `Android` |
 | `x-ver-os` | Android 版本，例如 `15` |

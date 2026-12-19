@@ -401,7 +401,7 @@ X-Bypass-Preset: ru
 
 | Заголовок | Значение |
 |---|---|
-| `User-Agent` | `mihomo/<версия ядра> ClashFest/<версия приложения>`, напр. `mihomo/1.19.32 ClashFest/1.2.2`. Токен ядра первым — Marzban / Remnawave выбирают формат Clash Meta по первому токену. Пер-профильный «User-Agent override» заменяет строку целиком. |
+| `User-Agent` | `clash.meta/v<версия ядра> mihomo/v<версия ядра> citrus/<релиз Citrus> ClashFest/<версия приложения>`, напр. `clash.meta/v1.19.35 mihomo/v1.19.35 citrus/v1.0.0-beta.4 ClashFest/1.5.1`. `clash.meta/` стоит первым — Marzban / Remnawave выбирают формат Clash Meta по первому токену; `mihomo/` повторяет версию для панелей, которые ищут именно это имя. `citrus/` называет релиз [Citrus](https://github.com/getmikan/Citrus), клиентские опции которого понимает ClashFest. До 1.5.0 включительно строка была `mihomo/<версия ядра> ClashFest/<версия приложения> (xdrive; chain; ...)`: ищите `ClashFest/` и версию ядра, где бы они ни стояли. Пер-профильный «User-Agent override» заменяет строку целиком. |
 | `x-hwid` | SHA-256 от имени пакета и Android ID приложения (hex), стабилен в рамках установки |
 | `x-device-os` | `Android` |
 | `x-ver-os` | Версия Android, напр. `15` |
